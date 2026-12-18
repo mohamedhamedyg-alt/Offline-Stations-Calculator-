@@ -9493,10 +9493,10 @@ function bridgeApply(p){
       addFault(); var id=faultCount;
       var type = s.external ? 'all' : ('c'+(s.equip==='c2'?1:0));
       bSet('ft-type-'+id, type, false); try{ updateFT(id); }catch(e){}
-      var reasonOpt = s.external ? ((s.reason||'').indexOf('كهرباء')>=0?'انقطاع الكهرباء':'') : ((s.reason||'')==='صيانة مجدولة'?'صيانة دورية':'عطل');
+      var reasonOpt = s.external ? (((s.reason||'')+(s.desc||'')).indexOf('كهرباء')>=0?'انقطاع الكهرباء':'') : ((s.reason||'')==='صيانة مجدولة'?'صيانة دورية':'عطل');
       if(reasonOpt) bSet('ft-stop-reason-'+id, reasonOpt, false);
       var prefix = (s.equip==='c1'||s.equip==='c2'||s.external) ? '' : ((s.equip_label||s.equip)+': ');
-      bSet('ft-reason-'+id, prefix+(s.reason||'')+(s.desc?' — '+s.desc:''), false);
+      bSet('ft-reason-'+id, prefix+[s.reason,s.desc].filter(Boolean).join(' — '), false);
       var f=bTime(s.stop_at), t=bTime(s.return_at);
       if(f){ bSet('ft-fh-'+id, f.h, false); bSet('ft-fm-'+id, f.m, false); bSet('ft-fa-'+id, f.a, false); }
       if(t){ bSet('ft-th-'+id, t.h, false); bSet('ft-tm-'+id, t.m, false); bSet('ft-ta-'+id, t.a, false); }
@@ -9506,7 +9506,7 @@ function bridgeApply(p){
         else { try{ setRepairStatus(id,'ongoing'); }catch(e){} bSet('ft-maint-'+id, s.status==='waiting'?('بلاغ #'+s.id+' مفتوح — ناقص '+(s.waiting_reason||'')):('بلاغ #'+s.id+' مفتوح — جارى الإصلاح'), false); }
       }
     });
-    ((p.hoses&&p.hoses.stopped)||[]).forEach(function(n){ addHose(); var id=hoseCount; bSet('hose-num-'+id, n, false); var hs=hoseStops[String(n)]; bSet('hose-reason-'+id, hs?((hs.reason||'')+(hs.desc?' — '+hs.desc:'')):'متوقف — راجع البلاغ', false); });
+    ((p.hoses&&p.hoses.stopped)||[]).forEach(function(n){ addHose(); var id=hoseCount; bSet('hose-num-'+id, n, false); var hs=hoseStops[String(n)]; bSet('hose-reason-'+id, hs?([hs.reason,hs.desc].filter(Boolean).join(' — ')||'متوقف'):'متوقف — راجع البلاغ', false); });
     try{ updateTotalDT(); }catch(e){}
     banner.style.display='block';
     banner.innerHTML='✓ الأقسام الفنية اتملت من برنامج الصيانة — بيان '+bridgeDmy(p.date)+' (حُفظ '+bridgeDmy(p.saved_at)+(p.by?' · '+p.by:'')+')<div class="sub">الساعات والضغوط والكهرباء والزيوت والصيانات والتوقفات جاهزة. راجعها وكمّل المبيعات والإيداع والمياه ثم انسخ التقرير.</div><button type="button" onclick="bridgeCheck()">↻ إعادة الملء من بيان الصيانة</button>';
