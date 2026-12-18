@@ -9435,7 +9435,7 @@ try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persist()
 var BRIDGE_KEY='maint_bridge_v1';
 function bridgeAll(){ try{ return JSON.parse(localStorage.getItem(BRIDGE_KEY)||'{}'); }catch(e){ return {}; } }
 function bridgeFor(code, date){ var st=bridgeAll()[String(code)]; if(!st) return null; if(date) return st[date]||null; var ks=Object.keys(st).sort(); return ks.length? st[ks[ks.length-1]] : null; }
-function bridgeDmy(s){ if(!s) return ''; var p=String(s).split('T'); var d=p[0].split('-'); return (+d[2])+'/'+(+d[1])+(p[1]?' '+p[1].slice(0,5):''); }
+function bridgeDmy(s){ if(!s) return ''; var p=String(s).split('T'); var d=p[0].split('-'); var t=''; if(p[1]){ var H=+p[1].slice(0,2), M=p[1].slice(3,5); var h=H%12||12; t=' '+h+':'+M+' '+(H>=12?'م':'ص'); } return (+d[2])+'/'+(+d[1])+t; }
 function bSet(id, val, fire){ var el=document.getElementById(id); if(!el) return false; if(val==null||val==='') return false; if(el.tagName==='SELECT'){ var has=Array.prototype.some.call(el.options,function(o){ return o.value===String(val)||o.text===String(val); }); if(!has){ var op=document.createElement('option'); op.value=val; op.text=val; el.appendChild(op); } el.value=val; } else el.value=val; el.classList.add('bridged'); if(fire!==false){ try{ el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} } return true; }
 function bHM(prefix, idx, hours){ if(hours==null||isNaN(hours)) return; var h=Math.floor(hours), m=Math.round((hours-h)*60); if(m>=60){h++;m-=60;} try{ if(typeof setHMComp==='function') setHMComp(idx,'hm'); }catch(e){} bSet(prefix+'-h-'+idx, h); bSet(prefix+'-m-'+idx, m); }
 function bTime(iso){ if(!iso) return null; var t=String(iso).slice(11,16); if(!t) return null; var H=+t.slice(0,2), M=+t.slice(3,5); var ap=H>=12?'pm':'am'; var h12=H%12; if(h12===0) h12=12; return {h:h12,m:M,a:ap}; }
@@ -9465,8 +9465,14 @@ function bridgeApply(p){
       if(act.indexOf(idx)<0) return;
       bHM('th', idx, c.th); bHM('tf', idx, c.tf);
       if(c.starts!=null) bSet('starts-'+idx, c.starts);
-      if(c.oil){ bSet('oil-type-'+idx, c.oil.type); bSet('oil-cons-type-'+idx, c.oil.mode==='change'?'صيانة دورية':'تعويض', false); bSet('oil-cons-'+idx, c.oil.cons==null?0:c.oil.cons); bSet('oil-bal-'+idx, c.oil.balance); }
-      if(c.engine_oil){ bSet('goil-type-'+idx, c.engine_oil.type); bSet('goil-cons-'+idx, c.engine_oil.cons==null?0:c.engine_oil.cons); bSet('goil-bal-'+idx, c.engine_oil.balance); }
+      var modeTxt=function(m){ return m==='change'?'صيانة دورية':m==='fault'?'عطل':'تعويض'; };
+      if(c.oil){ bSet('oil-type-'+idx, c.oil.type); bSet('oil-cons-type-'+idx, modeTxt(c.oil.mode), false); bSet('oil-cons-'+idx, c.oil.cons==null?0:c.oil.cons); bSet('oil-bal-'+idx, c.oil.balance); }
+      if(c.oil2){ bSet('oil2-type-'+idx, c.oil2.type); bSet('oil2-cons-'+idx, c.oil2.cons==null?0:c.oil2.cons); bSet('oil2-bal-'+idx, c.oil2.balance); }
+      if(c.engine_oil){ bSet('goil-type-'+idx, c.engine_oil.type); bSet('goil-cons-type-'+idx, modeTxt(c.engine_oil.mode), false); bSet('goil-cons-'+idx, c.engine_oil.cons==null?0:c.engine_oil.cons); bSet('goil-bal-'+idx, c.engine_oil.balance); }
+      var mm=c.maint||{};
+      if(mm.last_date) bSet('maint-date-'+idx, mm.last_date, false); if(mm.last_hours!=null) bSet('maint-hrs-'+idx, mm.last_hours, false); if(mm.cur!=null) bSet('maint-cur-'+idx, mm.cur, false);
+      if(mm.lube_date) bSet('lube-date-'+idx, mm.lube_date, false); if(mm.lube_hours!=null) bSet('lube-hrs-'+idx, mm.lube_hours, false); if(mm.cur!=null) bSet('lube-cur-'+idx, mm.cur, false);
+      if(mm.engine_date) bSet('gm-date-'+idx, mm.engine_date, false); if(mm.engine_hours!=null) bSet('gm-hrs-'+idx, mm.engine_hours, false); if(mm.engine_cur!=null) bSet('gm-cur-'+idx, mm.engine_cur, false);
       var m=c.maint||{};
       if(m.next) bSet('maint-next-'+idx, m.next, false);
       if(m.remaining!=null) bSet('maint-rem-'+idx, m.remaining<0?('متأخر '+Math.abs(m.remaining)+' ساعة'):m.remaining, false);
@@ -9506,7 +9512,7 @@ function bridgeApply(p){
         else { try{ setRepairStatus(id,'ongoing'); }catch(e){} bSet('ft-maint-'+id, s.status==='waiting'?('بلاغ #'+s.id+' مفتوح — ناقص '+(s.waiting_reason||'')):('بلاغ #'+s.id+' مفتوح — جارى الإصلاح'), false); }
       }
     });
-    ((p.hoses&&p.hoses.stopped)||[]).forEach(function(n){ addHose(); var id=hoseCount; bSet('hose-num-'+id, n, false); var hs=hoseStops[String(n)]; bSet('hose-reason-'+id, hs?([hs.reason,hs.desc].filter(Boolean).join(' — ')||'متوقف'):'متوقف — راجع البلاغ', false); });
+    ((p.hoses&&p.hoses.stopped)||[]).forEach(function(n){ addHose(); var id=hoseCount; bSet('hose-num-'+id, n, false); var hs=hoseStops[String(n)]; var hd=(p.hoses&&p.hoses.desc&&p.hoses.desc[n])||''; var since=(p.hoses&&p.hoses.since&&p.hoses.since[n])||(hs&&hs.stop_at)||''; var sinceTxt=''; if(since){ var mins=Math.round((new Date()-new Date(String(since).replace(' ','T')))/60000); if(!isNaN(mins)&&mins>=0){ var dd=Math.floor(mins/1440), hh=Math.floor((mins%1440)/60); sinceTxt=' — متوقف منذ '+bridgeDmy(since)+' ('+(dd?dd+' يوم ':'')+hh+' س)'; } } bSet('hose-reason-'+id, (hd || (hs?([hs.reason,hs.desc].filter(Boolean).join(' — ')||'متوقف'):'متوقف — راجع البلاغ'))+sinceTxt, false); });
     try{ updateTotalDT(); }catch(e){}
     banner.style.display='block';
     banner.innerHTML='✓ الأقسام الفنية اتملت من برنامج الصيانة — بيان '+bridgeDmy(p.date)+' (حُفظ '+bridgeDmy(p.saved_at)+(p.by?' · '+p.by:'')+')<div class="sub">الساعات والضغوط والكهرباء والزيوت والصيانات والتوقفات جاهزة. راجعها وكمّل المبيعات والإيداع والمياه ثم انسخ التقرير.</div><button type="button" onclick="bridgeCheck()">↻ إعادة الملء من بيان الصيانة</button>';
