@@ -1,4 +1,4 @@
-const CACHE='canal-app-v29';
+const CACHE='canal-app-v30';
 self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html']).catch(()=>{}))); });
 self.addEventListener('activate',e=>{ e.waitUntil((async()=>{ const ks=await caches.keys(); await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))); await self.clients.claim(); const cls=await self.clients.matchAll({type:'window'}); for(const c of cls){ try{ if('navigate' in c) await c.navigate(c.url); }catch(e){} } })()); });
 self.addEventListener('fetch',e=>{
