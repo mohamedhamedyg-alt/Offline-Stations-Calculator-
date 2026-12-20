@@ -1,19 +1,18 @@
 {
-  "name": "آلة حاسبة أوفلاين لمتابعة أداء ضواغط ومحطات القناة",
+  "name": "بيان المحطات اليومى — آلة حاسبة أوفلاين",
   "short_name": "آلة حاسبة المحطات",
-  "description": "أداة أوفلاين لمتابعة أداء ضواغط ومحطات القناة — تصميم وتنفيذ م. محمد أبو النجا",
+  "description": "بيان المحطات اليومى — المبيعات والإيداع والمياه — تصميم وتنفيذ : مهندس / محمد أبو النجا",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0D2B4E",
-  "theme_color": "#0D2B4E",
+  "background_color": "#F1F4F7",
+  "theme_color": "#0369A1",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
     { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
