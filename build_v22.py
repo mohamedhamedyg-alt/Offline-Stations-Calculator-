@@ -60,7 +60,17 @@ body{background:#F1F4F7!important;color:#0B1F2A;font-weight:800!important;font-s
 .v22-next:active{transform:translateY(2px);box-shadow:0 1px 0 #075985}
 .v22-tech-summary .row{display:flex;flex-direction:column;gap:2px;padding:7px 0;border-bottom:1px dashed #E2E8F0;font-size:13px}.v22-tech-summary .row span{color:#334155}
 .v22-tech-summary .row:last-child{border-bottom:0}
-.v22-footer{text-align:center;color:#475569;font-size:12px;font-weight:900;padding:14px 0 8px}
+.v22-footer{text-align:center;color:#0B1F2A;font-size:16px;font-weight:900;padding:14px 10px 10px;margin-top:10px;border-top:2px solid #CBD5E1;letter-spacing:.2px}
+.station-bar{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px 14px!important;padding:10px 14px!important;margin-bottom:10px!important}
+.station-bar .s-label{font-size:11px!important}.station-bar .s-val{font-size:14px!important}
+.app-header .header-main{flex-wrap:nowrap!important;align-items:center!important}
+.app-header .title{font-size:15px!important}
+.container{padding-top:8px!important}
+.back-hub-btn{padding:7px 14px!important;font-size:13px!important;margin:0 0 8px!important;display:inline-block}
+.section-body{padding:10px 12px!important}.form-group{margin-bottom:8px!important}
+.form-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+.v22-steps button{font-size:12px;padding:7px 2px}
+#daily-readings{margin-top:8px}
 #bridge-hint{border-width:2px!important}
 .back-hub-btn{background:#fff!important;color:#0369A1!important;border:2px solid #0369A1!important;border-radius:12px!important;font-weight:900!important;box-shadow:0 2px 0 #BAE6FD!important}
 #bridge-banner button{box-shadow:0 2px 0 #6EE7B7}
@@ -88,7 +98,7 @@ function v22Layout(){
   var info=document.createElement('div'); info.className='section-card'; info.innerHTML='<div class="section-head"><div class="dot"></div>التقرير</div><div class="section-body"><div id="v22-report-check" style="font-size:13px;color:#475569;margin-bottom:10px"></div></div>';
   rep.appendChild(info); if(sub){ sub.textContent='📄 عرض التقرير ونسخه'; rep.appendChild(sub); }
   // زر القراءات (ضغوط وحرارات) داخل الفنى اليدوى
-  var tech=document.getElementById('v22-step-tech'); var rb=document.createElement('button'); rb.type='button'; rb.className='v22-next'; rb.style.background='linear-gradient(180deg,#8B5CF6,#7C3AED)'; rb.style.boxShadow='0 3px 0 #5B21B6'; rb.textContent='🧭 القراءات (ضغوط وحرارات المراحل)'; rb.onclick=function(){ showDailySub('read'); }; tech.insertBefore(rb, tech.firstChild);
+  var tech=document.getElementById('v22-step-tech'); var rb=document.createElement('button'); rb.type='button'; rb.className='v22-next'; rb.style.background='linear-gradient(180deg,#8B5CF6,#7C3AED)'; rb.style.boxShadow='0 3px 0 #5B21B6'; rb.textContent='🧭 القراءات (ضغوط وحرارات المراحل) — إظهار/إخفاء'; var readEl=document.getElementById('daily-readings'); if(readEl){ tech.appendChild(readEl); readEl.style.display='none'; readEl.querySelectorAll('button').forEach(function(b){ if(/showDailySub\('main'\)/.test(b.getAttribute('onclick')||'')) b.style.display='none'; }); } rb.onclick=function(){ var r=document.getElementById('daily-readings'); if(!r) return; r.style.display=(r.style.display==='none')?'block':'none'; var m=document.getElementById('daily-main'); if(m) m.style.display='block'; }; tech.insertBefore(rb, tech.firstChild);
   var warn=document.createElement('div'); warn.id='v22-tech-warn'; warn.className='section-card'; warn.innerHTML='<div class="section-body" style="background:#FFF7ED!important;color:#9A3412;font-weight:800">⚠ مفيش بيان صيانة لنفس التاريخ من برنامج الصيانة — املا الفنى هنا يدوى، أو اعمل بيان الصيانة الأول وارجع تانى.</div>'; tech.insertBefore(warn, tech.firstChild);
   // أزرار التالى
   V22_STEPS.forEach(function(s,i){ if(s.k==='report') return; var nb=document.createElement('button'); nb.type='button'; nb.className='v22-next'; nb.setAttribute('data-next',s.k); nb.onclick=function(){ v22Go(v22NextOf(s.k)); }; document.getElementById('v22-step-'+s.k).appendChild(nb); });
@@ -105,6 +115,7 @@ function v22Go(k){
   document.querySelectorAll('#v22-steps button').forEach(function(b){ var kk=b.getAttribute('data-k'); b.classList.toggle('on', kk===k); b.style.display=(kk==='tech'&&v22HasBridge)?'none':''; });
   document.querySelectorAll('.v22-step').forEach(function(el){ el.classList.toggle('on', el.id==='v22-step-'+k); });
   document.querySelectorAll('.v22-next[data-next]').forEach(function(b){ var nk=v22NextOf(b.getAttribute('data-next')); var s=V22_STEPS.filter(function(x){return x.k===nk;})[0]; b.textContent='التالى ← '+(s?s.l:''); });
+  var mainEl=document.getElementById('daily-main'), readEl=document.getElementById('daily-readings'); if(mainEl) mainEl.style.display='block'; if(readEl && !readEl.closest('#v22-step-tech')) readEl.style.display='none';
   if(k==='report') v22ReportCheck();
   window.scrollTo({top:0,behavior:'smooth'});
 }
