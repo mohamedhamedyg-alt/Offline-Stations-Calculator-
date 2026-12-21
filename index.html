@@ -469,6 +469,20 @@ body{font-size:16px!important}
 @media(max-width:600px){ .form-grid{grid-template-columns:1fr!important} .form-grid.cols3{grid-template-columns:1fr 1fr!important} }
 select[id^="ft-fa-"],select[id^="ft-ta-"],select[id^="ft-ra1-"],select[id^="ft-ra2-"]{width:108px!important;padding-left:4px!important;padding-right:8px!important}
 </style>
+<style id="v233">
+input[type=date]{direction:rtl!important;text-align:right}
+.btn-add-fault.v233-add-c,.btn-add-fault.v233-add-h{border:2px solid #7F1D1D!important;border-style:solid!important;background:linear-gradient(180deg,#EF4444,#B91C1C)!important;color:#fff!important;font-size:16px!important;font-weight:900!important;padding:12px!important;border-radius:14px!important;box-shadow:0 4px 0 #7F1D1D!important;margin:10px 0!important}
+.btn-add-fault.v233-add-h{border-color:#78350F!important;background:linear-gradient(180deg,#F59E0B,#B45309)!important;box-shadow:0 4px 0 #78350F!important}
+.btn-add-fault.v233-add-c:active,.btn-add-fault.v233-add-h:active{transform:translateY(3px);box-shadow:none!important}
+.v233-hose{border:2.5px solid #FCD34D;border-radius:14px;background:#fff;margin-bottom:10px;overflow:hidden}
+.v233-hose .hh{display:flex;justify-content:space-between;align-items:center;background:#FEF3C7;color:#8A5A00;font-weight:900;font-size:15px;padding:6px 10px}
+.v233-hose .hh button{background:#fff;border:2px solid #B91C1C;color:#B91C1C;border-radius:10px;padding:0 10px;font-family:Cairo,sans-serif;font-weight:900;cursor:pointer}
+.v233-hose .hb{padding:8px 10px}
+.v233-chip{display:inline-block;border:2.5px solid #15803D;color:#15803D;background:#fff;border-radius:999px;padding:3px 14px;font-family:Cairo,sans-serif;font-weight:900;font-size:14px;cursor:pointer;margin:2px 0 8px}
+.v233-chip.on{background:#15803D;color:#fff}
+.v233-day{font-size:13px;color:#0369A1;font-weight:800;margin-top:3px}
+.v233-tot{font-size:13px;color:#9A3412;font-weight:800;margin-top:4px;text-align:center}
+</style>
 </head>
 <body>
 <!-- تسخين وزن 900 من بداية التشغيل حتى يكون محمّلاً وقت التصوير -->
@@ -1222,7 +1236,7 @@ select[id^="ft-fa-"],select[id^="ft-ta-"],select[id^="ft-ra1-"],select[id^="ft-r
     <div class="section-head"><div class="dot"></div>التوقفات والأعطال</div>
     <div class="section-body">
       <div id="faults-container"></div>
-      <button class="btn-add-fault" onclick="addFault()">+ إضافة توقف / عطل</button>
+      <button class="btn-add-fault v233-add-c" onclick="addFault()">➕ إضافة توقف ضاغط / عطل</button>
       <div id="total-downtime-wrap" style="display:none;background:var(--amber-pale);border-radius:8px;padding:9px 12px;margin-top:10px;display:flex;align-items:center;justify-content:space-between">
         <span style="font-size:12px;font-weight:800;color:var(--amber)">إجمالى مدة التوقف اليوم</span>
         <input type="text" id="f-total-downtime" readonly style="width:120px;text-align:center;background:white;border:1px solid var(--amber);border-radius:6px;padding:5px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:800;color:var(--red);">
@@ -1230,7 +1244,7 @@ select[id^="ft-fa-"],select[id^="ft-ta-"],select[id^="ft-ra1-"],select[id^="ft-r
       <div class="divider"></div>
       <div class="sub-title" style="background:#FFF4E5;color:#8A5A00">🔧 الهوزات المتوقفة (رقم الهوز + سبب التوقف)</div>
       <div id="hoses-container"></div>
-      <button type="button" class="btn-add-fault" style="background:#FFF4E5;color:#8A5A00;border-color:#E0B060" onclick="addHose()">+ إضافة هوز متوقف</button>
+      <button type="button" class="btn-add-fault v233-add-h" onclick="addHose()">➕ إضافة هوز متوقف</button>
       <div class="divider"></div>
       <div class="form-grid">
         <div class="form-group">
@@ -3679,7 +3693,7 @@ function __collectFaultsForReport(){
     if(!document.getElementById('fault-'+fi)) continue;
     var gv=function(s){return document.getElementById('ft-'+s+'-'+fi)?.value||'';};
     var tm=function(p){var hh=gv(p+'h'); if(!hh)return ''; var mm=('0'+(gv(p+'m')||0)).slice(-2); return hh+':'+mm+' '+(gv(p+'a')==='pm'?'م':'ص');};
-    var frm=tm('f'), to=tm('t');
+    var frm=tm('f'), to=tm('t'); try{ var _fd=(document.getElementById('ft-fdate-'+fi)||{}).value||'', _rd=(document.getElementById('f-date')||{}).value||''; if(_fd && _rd && _fd<_rd && frm){ frm=v233Dmy(_fd)+' '+frm; var _tt=(document.getElementById('ft-durtot-'+fi)||{}).getAttribute?document.getElementById('ft-durtot-'+fi).getAttribute('data-t'):''; if(_tt) to=to+' (إجمالى من البداية '+_tt+')'; } }catch(e){}
     var dur=document.getElementById('ft-dur-'+fi)?.value||'';
     if(dur && (dur.indexOf('⚠')>=0 || dur.indexOf('تحقق')>=0)) dur='';
     var reason=gv('stop-reason');
@@ -9542,6 +9556,7 @@ function bridgeCheck(){
 }
 function bridgeApply(p){
   var st=currentStation; if(!st||String(st.code)!==String(p.code)) return;
+  if(p.meter_inner){ var _mi=document.getElementById('meter-inner'); if(_mi && !_mi.checked){ _mi.checked=true; if(typeof toggleMeter==='function') toggleMeter(true); } }
   var banner=document.getElementById('bridge-banner');
   // التاريخ
   var dateEl=document.getElementById('f-date'); if(dateEl && !dateEl.value){ dateEl.value=p.date; try{ dateEl.dispatchEvent(new Event('change',{bubbles:true})); }catch(e){} }
@@ -9561,7 +9576,7 @@ function bridgeApply(p){
       var mm=c.maint||{};
       if(mm.last_idx!=null) bSet('maint-last-'+idx, String(mm.last_idx), false); if(mm.last_date) bSet('maint-date-'+idx, mm.last_date, false); if(mm.last_hours!=null) bSet('maint-hrs-'+idx, mm.last_hours, false); if(mm.cur!=null) bSet('maint-cur-'+idx, mm.cur, false);
       if(mm.lube_date) bSet('lube-date-'+idx, mm.lube_date, false); if(mm.lube_hours!=null) bSet('lube-hrs-'+idx, mm.lube_hours, false); if(mm.cur!=null) bSet('lube-cur-'+idx, mm.cur, false);
-      if(mm.engine_date) bSet('gm-date-'+idx, mm.engine_date, false); if(mm.engine_hours!=null) bSet('gm-hrs-'+idx, mm.engine_hours, false); if(mm.engine_cur!=null) bSet('gm-cur-'+idx, mm.engine_cur, false);
+      if(mm.engine_last_idx!=null) bSet('gm-last-'+idx, String(mm.engine_last_idx), false); if(mm.engine_date) bSet('gm-date-'+idx, mm.engine_date, false); if(mm.engine_hours!=null) bSet('gm-hrs-'+idx, mm.engine_hours, false); if(mm.engine_cur!=null) bSet('gm-cur-'+idx, mm.engine_cur, false);
       var m=c.maint||{};
       if(m.next) bSet('maint-next-'+idx, m.next, false);
       if(m.remaining!=null) bSet('maint-rem-'+idx, m.remaining<0?('متأخر '+Math.abs(m.remaining)+' ساعة'):m.remaining, false);
@@ -9598,7 +9613,7 @@ function bridgeApply(p){
       try{ calcFD(id); }catch(e){}
       if(!s.external){
         if(s.status==='closed'){ try{ setRepairStatus(id,'fixed'); }catch(e){} var mt=[]; if(s.found) mt.push('العطل: '+s.found); if(s.parts) mt.push('القطع: '+s.parts); if(s.closed_by) mt.push('الفنى: '+s.closed_by); bSet('ft-maint-'+id, mt.join(' · '), false); if(f){ bSet('ft-rh1-'+id, f.h, false); bSet('ft-rm1-'+id, f.m, false); bSet('ft-ra1-'+id, f.a, false); } if(t){ bSet('ft-rh2-'+id, t.h, false); bSet('ft-rm2-'+id, t.m, false); bSet('ft-ra2-'+id, t.a, false); } try{ calcRepairDur(id); }catch(e){} }
-        else { try{ setRepairStatus(id,'ongoing'); }catch(e){} bSet('ft-maint-'+id, s.status==='waiting'?('بلاغ #'+s.id+' مفتوح — ناقص '+(s.waiting_reason||'')):('بلاغ #'+s.id+' مفتوح — جارى الإصلاح'), false); }
+        else { try{ setRepairStatus(id,'ongoing'); }catch(e){} bSet('ft-maint-'+id, s.status==='waiting'?('بلاغ '+(s.ref||('#'+s.id))+' مفتوح — ناقص '+(s.waiting_reason||'')):('بلاغ '+(s.ref||('#'+s.id))+' مفتوح — جارى الإصلاح'), false); }
       }
     });
     ((p.hoses&&p.hoses.stopped)||[]).forEach(function(n){ addHose(); var id=hoseCount; bSet('hose-num-'+id, n, false); var hs=hoseStops[String(n)]; var hd=(p.hoses&&p.hoses.desc&&p.hoses.desc[n])||''; var since=(p.hoses&&p.hoses.since&&p.hoses.since[n])||(hs&&hs.stop_at)||''; var sinceTxt=''; if(since){ var mins=Math.round((new Date()-new Date(String(since).replace(' ','T')))/60000); if(!isNaN(mins)&&mins>=0){ var dd=Math.floor(mins/1440), hh=Math.floor((mins%1440)/60); sinceTxt=' — متوقف منذ '+bridgeDmy(since)+' ('+(dd?dd+' يوم ':'')+hh+' س)'; } } bSet('hose-reason-'+id, (hd || (hs?([hs.reason,hs.desc].filter(Boolean).join(' — ')||'متوقف'):'متوقف — راجع البلاغ'))+sinceTxt, false); });
@@ -9736,6 +9751,61 @@ function v231Jump(k, el, keepSummary){ if(k==='tech' && v22HasBridge){ v22HasBri
 // ترقيم التوقفات 1، 2، 3 حسب الموجود فعلاً (بعد الإضافة والحذف)
 function v232Renum(){ var n=0; document.querySelectorAll('.fault-row .fault-row-head').forEach(function(h){ n++; if(h.firstChild && h.firstChild.nodeType===3) h.firstChild.nodeValue='توقف رقم '+n+' '; }); }
 (function(){ ['addFault','removeFault'].forEach(function(fn){ if(typeof window[fn]!=='function') return; var o=window[fn]; window[fn]=function(){ var r=o.apply(this, arguments); setTimeout(v232Renum,0); return r; }; }); })();
+// بعد الملء من برنامج الصيانة: نعيد الحساب بمعادلات الأوفلاين نفسها (الفرق والمتبقى للصيانة والتشحيم والمحرك)
+(function(){ if(typeof bridgeApply!=='function') return; var _ba=bridgeApply; bridgeApply=function(){ var r=_ba.apply(this, arguments); setTimeout(function(){ var st=currentStation; if(!st||!st.comps) return; st.comps.forEach(function(c,ix){ ['calcMDiff','calcMaintNext','calcLubeDiff','calcGMDiff','calcMotorNext'].forEach(function(fn){ try{ if(typeof window[fn]==='function' && document.getElementById((fn==='calcLubeDiff'?'lube-hrs-':fn.indexOf('GM')>0||fn==='calcMotorNext'?'gm-last-':'maint-last-')+ix)) window[fn](ix); }catch(e){} }); }); }, 120); return r; }; })();
+// ═══ v23.3 ═══
+var V233_DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function v233Dmy(d){ if(!d) return ''; var p=String(d).slice(0,10).split('-'); return p.length===3? p[2]+'-'+p[1]+'-'+p[0] : d; }
+function v233Today(){ var t=new Date(); var z=function(n){return (n<10?'0':'')+n;}; return t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate()); }
+function v233RepDate(){ var e=document.getElementById('f-date'); return (e&&e.value)||v233Today(); }
+function v233DaysBetween(a,b){ var pa=a.split('-'), pb=b.split('-'); return Math.round((new Date(+pb[0],+pb[1]-1,+pb[2])-new Date(+pa[0],+pa[1]-1,+pa[2]))/864e5); }
+function v233Fmt(m){ m=Math.max(0,Math.round(m)); var d=Math.floor(m/1440), h=Math.floor((m%1440)/60), mm=m%60; return (d?d+' يوم ':'')+(h||d?h+' س ':'')+mm+' د'; }
+function v233To24(h,m,a){ var hh=(parseInt(h)||0)%12; if(a==='pm') hh+=12; return hh*60+(parseInt(m)||0); }
+// خانة تاريخ المبيعات: اسم اليوم والتاريخ يوم-شهر-سنة تحتها
+function v233DateHint(){ var e=document.getElementById('f-date'); if(!e) return; var h=document.getElementById('v233-fdate-hint'); if(!h){ h=document.createElement('div'); h.id='v233-fdate-hint'; h.className='v233-day'; e.parentNode.insertBefore(h, e.nextSibling); } if(e.value){ var p=e.value.split('-'); var dd=new Date(+p[0],+p[1]-1,+p[2]); h.textContent='📅 '+V233_DAYS[dd.getDay()]+' '+v233Dmy(e.value); } else h.textContent='اختار تاريخ المبيعات'; 
+  // التواريخ اللى لسه على الافتراضى تمشى مع تاريخ البيان
+  document.querySelectorAll('input[data-v233auto="1"]').forEach(function(x){ x.value=e.value||v233Today(); var id=x.id; if(id.indexOf('ft-fdate-')===0) calcFD(+id.replace('ft-fdate-','')); else if(id.indexOf('hose-date-')===0) v233HoseDur(+id.replace('hose-date-','')); }); }
+document.addEventListener('change', function(ev){ var t=ev.target; if(!t||!t.id) return; if(t.id==='f-date') v233DateHint(); if(t.id.indexOf('ft-fdate-')===0||t.id.indexOf('hose-date-')===0) t.setAttribute('data-v233auto','0'); }, true);
+setTimeout(v233DateHint, 600);
+// تاريخ بداية التوقف فى كارت الضاغط
+function v233FaultDate(id){ var card=document.getElementById('fault-'+id); if(!card || document.getElementById('ft-fdate-'+id)) return; var grids=card.querySelectorAll(':scope > .form-grid'); var anchor=grids[1]||grids[0]; var w=document.createElement('div'); w.className='form-group'; w.style.marginTop='8px'; w.innerHTML='<label>تاريخ بداية التوقف</label><input type="date" class="form-control" id="ft-fdate-'+id+'" data-v233auto="1" value="'+v233RepDate()+'" max="'+v233Today()+'" onchange="calcFD('+id+')"><div class="v233-day">لو التوقف من يوم قبل كده غيّر التاريخ</div>'; card.insertBefore(w, anchor); var dur=document.getElementById('ft-dur-'+id); if(dur && !document.getElementById('ft-durtot-'+id)){ var t=document.createElement('div'); t.id='ft-durtot-'+id; t.className='v233-tot'; dur.parentNode.appendChild(t); } }
+(function(){ if(typeof addFault!=='function') return; var o=addFault; addFault=function(){ var r=o.apply(this, arguments); try{ v233FaultDate(faultCount); }catch(e){} return r; }; })();
+// المدة: لو التوقف بدأ قبل يوم البيان → مدة اليوم (من 12 بالليل) هى اللى تدخل الإجمالى، والإجمالى من البداية يظهر تحتها
+(function(){ if(typeof calcFD!=='function') return; var _fd2=calcFD; calcFD=function(id){ var fdEl=document.getElementById('ft-fdate-'+id); var tot=document.getElementById('ft-durtot-'+id); var rd=v233RepDate(); var fd=fdEl&&fdEl.value;
+  if(!fd || fd>=rd){ if(tot){ tot.textContent=''; tot.setAttribute('data-t',''); } return _fd2.apply(this, arguments); }
+  var g=function(k){ var e=document.getElementById('ft-'+k+'-'+id); return e?e.value:''; };
+  var el=document.getElementById('ft-dur-'+id); if(g('fh')===''||g('th')===''){ if(el) el.value=''; if(tot){ tot.textContent=''; tot.setAttribute('data-t',''); } if(typeof updateTotalDT==='function') updateTotalDT(); return; }
+  var from=v233To24(g('fh'),g('fm'),g('fa')), to=v233To24(g('th'),g('tm'),g('ta')); var days=v233DaysBetween(fd, rd);
+  var dayMins=to; var total=days*1440+to-from; if(el){ var dh=Math.floor(dayMins/60), dm=dayMins%60; el.value=(dh>0?dh+' س ':'')+dm+' د'; }
+  if(tot){ var tt=v233Fmt(total); tot.textContent='متوقف من '+v233Dmy(fd)+' — الإجمالى من البداية '+tt+' (المدة فوق = يوم البيان بس)'; tot.setAttribute('data-t', tt); }
+  if(typeof updateTotalDT==='function') updateTotalDT(); }; })();
+// ── الهوز: كارت زى توقف الضاغط (رقم + تاريخ + من الساعة + رجع للخدمة + المدة + السبب) — بدون خارج الإرادة ──
+function v233TimeHTML(pre, id){ return '<div style="display:flex;gap:5px;align-items:center"><div class="dual-input" style="direction:ltr;flex:1"><input type="number" class="form-control" id="'+pre+'h-'+id+'" min="1" max="12" step="1" inputmode="numeric" style="direction:rtl;text-align:center" oninput="if(this.value>12)this.value=12;v233HoseDur('+id+')"><div class="sep">:</div><input type="number" class="form-control" id="'+pre+'m-'+id+'" min="0" max="59" step="1" inputmode="numeric" style="direction:rtl;text-align:center" oninput="if(this.value>59)this.value=59;v233HoseDur('+id+')"></div><select class="form-control" id="'+pre+'a-'+id+'" style="width:108px;flex-shrink:0" onchange="v233HoseDur('+id+')"><option value="am">صباحاً</option><option value="pm">مساءً</option></select></div><div class="dual-label" style="direction:ltr"><span style="text-align:right">ساعة</span><span>دقيقة</span></div>'; }
+addHose=function(){
+  hoseCount++; var id=hoseCount; var wrap=document.getElementById('hoses-container'); var div=document.createElement('div'); div.id='hose-row-'+id; div.className='v233-hose';
+  div.innerHTML='<div class="hh"><span class="v233-hn">هوز متوقف</span><button type="button" onclick="removeHose('+id+')">✕ حذف</button></div><div class="hb">'+
+    '<div class="form-group"><label>* رقم الهوز</label><input type="number" class="form-control" id="hose-num-'+id+'" min="1" step="1" inputmode="numeric" style="direction:ltr;text-align:center" oninput="sanInt(this)"><div class="validation-msg">إلزامى</div></div>'+
+    '<div class="form-group"><label>تاريخ التوقف</label><input type="date" class="form-control" id="hose-date-'+id+'" data-v233auto="1" value="'+v233RepDate()+'" max="'+v233Today()+'" onchange="v233HoseDur('+id+')"><div class="v233-day">لو الهوز متوقف من يوم قبل كده غيّر التاريخ</div></div>'+
+    '<div class="form-group"><label>متوقف من الساعة</label>'+v233TimeHTML('hose-f',id)+'</div>'+
+    '<button type="button" class="v233-chip" id="hose-back-'+id+'" onclick="this.classList.toggle(\'on\');document.getElementById(\'hose-retw-'+id+'\').style.display=this.classList.contains(\'on\')?\'block\':\'none\';v233HoseDur('+id+')">✓ رجع للخدمة</button>'+
+    '<div id="hose-retw-'+id+'" style="display:none"><div class="form-group"><label>رجع الساعة</label>'+v233TimeHTML('hose-t',id)+'</div></div>'+
+    '<div class="form-group"><label>مدة التوقف (أوتوماتيك)</label><input type="text" class="form-control" id="hose-dur-'+id+'" readonly style="background:var(--amber-pale);color:var(--amber);font-weight:800;text-align:center"></div>'+
+    '<div class="form-group"><label>* سبب التوقف / تفاصيل العطل</label><textarea class="form-control" id="hose-reason-'+id+'" style="min-height:55px;direction:rtl"></textarea><div class="validation-msg">إلزامى</div></div></div>';
+  wrap.appendChild(div); v233HoseRenum(); return div; };
+(function(){ var o=removeHose; removeHose=function(id){ var r=o.apply(this, arguments); v233HoseRenum(); return r; }; })();
+function v233HoseRenum(){ var n=0; document.querySelectorAll('#hoses-container .v233-hose .v233-hn').forEach(function(h){ n++; h.textContent='هوز متوقف '+n; }); }
+function v233HoseInfo(id){ var g=function(k){ var e=document.getElementById(k+'-'+id); return e?e.value:''; }; var fh=g('hose-fh'); if(fh==='') return null; var date=g('hose-date')||v233RepDate(); var from=v233To24(fh,g('hose-fm'),g('hose-fa')); var back=(document.getElementById('hose-back-'+id)||{classList:{contains:function(){return false;}}}).classList.contains('on');
+  var fmtT=function(h,m,a){ return h+':'+('0'+(parseInt(m)||0)).slice(-2)+' '+(a==='pm'?'م':'ص'); }; var fromTxt=fmtT(fh,g('hose-fm'),g('hose-fa'));
+  var start=new Date(date.split('-')[0], date.split('-')[1]-1, date.split('-')[2], Math.floor(from/60), from%60);
+  if(back){ var th=g('hose-th'); if(th==='') return {date:date, fromTxt:fromTxt, back:true, mins:null}; var to=v233To24(th,g('hose-tm'),g('hose-ta')); var mins=v233DaysBetween(date, v233RepDate())*1440+to-from; if(mins<=0 && date===v233RepDate()) mins+=1440; return {date:date, fromTxt:fromTxt, toTxt:fmtT(th,g('hose-tm'),g('hose-ta')), back:true, mins:mins}; }
+  return {date:date, fromTxt:fromTxt, back:false, mins:Math.round((new Date()-start)/60000)}; }
+function v233HoseDur(id){ var el=document.getElementById('hose-dur-'+id); if(!el) return; var i=v233HoseInfo(id); if(!i){ el.value=''; return; } if(i.back){ el.value= i.mins==null?'اكتب ساعة الرجوع':(i.mins<0?'⚠ ساعة الرجوع قبل ساعة التوقف':v233Fmt(i.mins)); } else el.value= i.mins<0?'⚠ الوقت فى المستقبل':'لسه متوقف — '+v233Fmt(i.mins); }
+setInterval(function(){ document.querySelectorAll('[id^="hose-dur-"]').forEach(function(e){ v233HoseDur(+e.id.replace('hose-dur-','')); }); }, 60000);
+// التقرير: سطر الهوز = السبب + الوقت والمدة
+(function(){ var o=collectHosesDetailed; collectHosesDetailed=function(){ var out=o.apply(this, arguments); out.forEach(function(h){ var el=[].slice.call(document.querySelectorAll('[id^="hose-num-"]')).filter(function(x){ return parseInt(x.value)===h.num; })[0]; if(!el) return; var id=+el.id.replace('hose-num-',''); var i=v233HoseInfo(id); if(!i) return; var rd=v233RepDate(); var dtxt=i.date!==rd? v233Dmy(i.date)+' ':''; var suf= i.back&&i.toTxt ? ' — من '+dtxt+i.fromTxt+' لـ '+i.toTxt+(i.mins!=null&&i.mins>=0?' ('+v233Fmt(i.mins)+')':'') : ' — متوقف من '+dtxt+i.fromTxt+(i.mins>=0?' ('+v233Fmt(i.mins)+')':''); h.reason=(h.reason||'').replace(/\s*—\s*متوقف منذ .*$/,'')+suf; }); return out; }; })();
+// الجسر: وقت توقف الهوز يتملى فى الخانات بدل ما يتكتب جوه السبب
+function v233BridgeHoses(p){ var since=(p&&p.hoses&&p.hoses.since)||{}; var stops=(p&&p.stops)||[]; document.querySelectorAll('[id^="hose-num-"]').forEach(function(el){ var id=+el.id.replace('hose-num-',''); var n=String(parseInt(el.value)); var st=stops.filter(function(s){ return s.equip==='hose' && String(+s.equip_no)===n; })[0]; var sv=since[n]||(st&&st.stop_at)||''; var r=document.getElementById('hose-reason-'+id); if(r) r.value=String(r.value||'').replace(/\s*—\s*متوقف منذ .*$/,''); if(!sv) return; var dt=String(sv).replace(' ','T'); var d=dt.slice(0,10), H=+dt.slice(11,13), M=+dt.slice(14,16); var set=function(k,v){ var e=document.getElementById(k+'-'+id); if(e){ e.value=v; e.classList.add('bridged'); } }; var de=document.getElementById('hose-date-'+id); if(de){ de.value=d; de.setAttribute('data-v233auto','0'); } set('hose-fh', (H%12)||12); set('hose-fm', M); set('hose-fa', H>=12?'pm':'am'); if(st && st.return_at){ var rt=String(st.return_at).replace(' ','T'); var RH=+rt.slice(11,13), RM=+rt.slice(14,16); var b=document.getElementById('hose-back-'+id); if(b) b.classList.add('on'); var w=document.getElementById('hose-retw-'+id); if(w) w.style.display='block'; set('hose-th',(RH%12)||12); set('hose-tm',RM); set('hose-ta',RH>=12?'pm':'am'); } v233HoseDur(id); }); }
+(function(){ if(typeof bridgeApply!=='function') return; var _b3=bridgeApply; bridgeApply=function(p){ var r=_b3.apply(this, arguments); var tries=0; (function att(){ tries++; var rows=[].slice.call(document.querySelectorAll('[id^="hose-num-"]')).filter(function(e){ return e.value!==''; }); if(rows.length){ try{ v233BridgeHoses(p); }catch(e){} } if(tries<12) setTimeout(att, 250); })(); return r; }; })();
 (function(){ if(typeof submitForm!=='function') return; var _sf=submitForm; submitForm=function(){ var r=_sf.apply(this, arguments); setTimeout(v231ErrNav, 60); return r; }; })();
 // عداد الساعات يتكتب مرة واحدة: «الساعات الكلية الحالية» فى الصيانة بتتنقل لوحدها لخانة التشحيم (ولو كتبت فى التشحيم بإيدك مش هنغيرها)
 document.addEventListener('input', function(e){ var t=e.target; if(!t||!t.id) return;
