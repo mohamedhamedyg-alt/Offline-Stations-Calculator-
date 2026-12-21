@@ -1296,7 +1296,7 @@ body{font-size:16px!important}
   <!-- التقرير النصى (نسخ وإرسال واتساب) -->
   <div style="background:#0369A1;border-radius:18px 18px 0 0;color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
     <div style="font-size:14px;font-weight:800">📝 تقرير نصى — إنسخه وابعته على الواتس</div>
-    <button type="button" id="report-copy-btn" onclick="copyReportText()" style="background:#22C55E;color:#fff;border:2px solid #14532D;border-radius:8px;padding:8px 18px;font-family:Cairo;font-weight:800;cursor:pointer;font-size:13px">📋 نسخ النص</button>
+    <button type="button" id="report-copy-btn" onclick="copyReportText()" style="background:#22C55E;color:#fff;border:2px solid #14532D;border-radius:8px;padding:8px 18px;font-family:Cairo;font-weight:800;cursor:pointer;font-size:13px">📋 نسخ النص</button><button type="button" id="report-share-btn" onclick="shareReportText()" style="background:#25D366;color:#fff;border:2px solid #128C7E;border-radius:8px;padding:8px 14px;font-family:Cairo;font-weight:800;cursor:pointer;font-size:13px;margin-inline-start:6px">📤 إرسال على الواتساب</button>
   </div>
   <textarea id="report-text" readonly onclick="this.select()" style="width:100%;box-sizing:border-box;min-height:340px;border:2px solid #0369A1;border-top:none;border-radius:0 0 18px 18px;font-weight:800;padding:14px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:600;line-height:1.9;color:#0F172A;background:#F8FEF9;direction:rtl;resize:vertical;margin-bottom:14px"></textarea>
   <div id="dashboard-capture" style="background:#fff">
@@ -3887,17 +3887,27 @@ function buildReportText(){
   return P.map(function(g){return g.join('\n');}).join('\n\n');
 }
 function copyReportText(){
-  var t=document.getElementById('report-text'); if(!t) return;
+  var t=document.getElementById('report-text'); if(!t) return; var text=t.value||'';
   var btn=document.getElementById('report-copy-btn');
-  var done=function(){ if(btn){var o=btn.textContent; btn.textContent='✅ تم النسخ'; setTimeout(function(){btn.textContent=o;},1600);} };
-  try{
-    t.focus(); t.select(); t.setSelectionRange(0, t.value.length);
-    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+  var done=function(){ if(btn){ var o=btn.getAttribute('data-o')||btn.textContent; btn.setAttribute('data-o',o); btn.textContent='✅ تم النسخ — افتح الواتس واعمل لصق'; setTimeout(function(){ btn.textContent=o; },2500);} };
+  if(!text.trim()){ alert('التقرير لسه ما اتعملش — اضغط «📄 عرض التقرير ونسخه» الأول'); return; }
+  var legacy=function(){
+    var ok=false; var ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('aria-hidden','true');
+    ta.style.cssText='position:fixed;top:0;right:0;width:2px;height:2px;opacity:0.01;font-size:16px;border:0;padding:0;z-index:-1';
+    document.body.appendChild(ta); try{ ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); ok=document.execCommand('copy'); }catch(e){ ok=false; } document.body.removeChild(ta);
     if(ok){ done(); return; }
-  }catch(e){}
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(t.value).then(done).catch(function(){ alert('انسخ النص يدوياً: علّم عليه كله ثم Copy'); });
-  } else { alert('انسخ النص يدوياً: علّم عليه كله ثم Copy'); }
+    try{ t.removeAttribute('readonly'); t.focus(); t.select(); t.setSelectionRange(0, text.length); t.setAttribute('readonly',''); }catch(e){}
+    alert('النسخ الأوتوماتيك مش شغال على الموبايل ده.\nالنص اتعلّم — اضغط مطوّل عليه واختار «نسخ»، أو استخدم زرار «📤 إرسال على الواتساب».');
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done).catch(legacy);
+  } else legacy();
+}
+// إرسال التقرير مباشرة (من غير نسخ): شاشة المشاركة بتاعة الموبايل → واتساب → الجروب
+function shareReportText(){
+  var t=document.getElementById('report-text'); var text=t?t.value:''; if(!text.trim()){ alert('التقرير لسه ما اتعملش — اضغط «📄 عرض التقرير ونسخه» الأول'); return; }
+  if(navigator.share){ navigator.share({text:text}).catch(function(e){ if(e&&e.name==='AbortError') return; location.href='whatsapp://send?text='+encodeURIComponent(text); }); }
+  else { location.href='whatsapp://send?text='+encodeURIComponent(text); }
 }
 function addFault(){
   faultCount++;
@@ -9702,6 +9712,27 @@ document.addEventListener('DOMContentLoaded', function(){
   var lc=document.querySelector('#login-screen .login-card'); if(lc && !lc.querySelector('.v22-install')) lc.appendChild(v22InstallBtn());
   var hub=document.getElementById('sup-hub'); if(hub && !hub.querySelector('.v22-install')) hub.appendChild(v22InstallBtn());
 });
+</script>
+
+<script>
+// ═══ v23.1: الوصول للخانة الناقصة + عداد الساعات مرة واحدة ═══
+function v231ErrNav(){
+  var sum=document.getElementById('validation-summary'); if(!sum || sum.style.display==='none') return;
+  var errs=[].slice.call(document.querySelectorAll('.form-group.error, input.serr')).filter(function(e){ return e.closest('.v22-step'); });
+  var old=document.getElementById('v231-nav'); if(old) old.remove(); if(!errs.length) return;
+  var by={}; var order=[]; errs.forEach(function(e){ var k=e.closest('.v22-step').id.replace('v22-step-',''); if(!by[k]){ by[k]={n:0, first:e}; order.push(k); } by[k].n++; });
+  var nav=document.createElement('div'); nav.id='v231-nav'; nav.style.cssText='margin-top:8px;display:flex;flex-wrap:wrap;gap:6px';
+  order.forEach(function(k){ var st=V22_STEPS.filter(function(x){return x.k===k;})[0]; var b=document.createElement('button'); b.type='button'; b.style.cssText='border:2px solid #B91C1C;background:#fff;color:#B91C1C;border-radius:10px;padding:6px 10px;font-family:Cairo;font-weight:900;font-size:13px;cursor:pointer'; b.textContent='روح لـ '+(st?st.l:k)+' ('+by[k].n+') ←'; b.onclick=function(){ v231Jump(k, by[k].first); }; nav.appendChild(b); });
+  sum.appendChild(nav);
+  v231Jump(order[0], by[order[0]].first, true);
+}
+function v231Jump(k, el, keepSummary){ if(k==='tech' && v22HasBridge){ v22HasBridge=false; } v22Go(k); setTimeout(function(){ try{ el.scrollIntoView({behavior:'smooth',block:'center'}); var inp=el.querySelector?el.querySelector('input,select,textarea'):null; if(inp) inp.focus({preventScroll:true}); }catch(e){} }, 450); }
+(function(){ if(typeof submitForm!=='function') return; var _sf=submitForm; submitForm=function(){ var r=_sf.apply(this, arguments); setTimeout(v231ErrNav, 60); return r; }; })();
+// عداد الساعات يتكتب مرة واحدة: «الساعات الكلية الحالية» فى الصيانة بتتنقل لوحدها لخانة التشحيم (ولو كتبت فى التشحيم بإيدك مش هنغيرها)
+document.addEventListener('input', function(e){ var t=e.target; if(!t||!t.id) return;
+  if(t.id.indexOf('maint-cur-')===0){ var idx=t.id.replace('maint-cur-',''); var l=document.getElementById('lube-cur-'+idx); if(l && (l.value==='' || l.getAttribute('data-mirror')==='1')){ l.value=t.value; l.setAttribute('data-mirror','1'); if(typeof calcLubeDiff==='function') calcLubeDiff(+idx); } }
+  else if(t.id.indexOf('lube-cur-')===0){ t.setAttribute('data-mirror','0'); }
+}, true);
 </script>
 </body>
 </html>
